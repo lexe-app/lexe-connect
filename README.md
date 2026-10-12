@@ -36,18 +36,7 @@ BillSplit after connecting][billsplit-flow]
 
 [billsplit-flow]: https://r2.iexe.tech/lexe-connect/app-to-app-billsplit-flow.png
 
-**Demo:** [video](https://r2.iexe.tech/lexe-connect/2026-09-18-app-to-app-lexe-connect-demo.mp4)
-
-<!-- GitHub strips the <video> tag, so GitHub readers get only the link
-above; renderers that allow raw HTML get the inline player. -->
-<video controls width="400"
-  src="https://r2.iexe.tech/lexe-connect/2026-09-18-app-to-app-lexe-connect-demo.mp4">
-</video>
-
-<!--
-TODO(maxfangx): Replace this PoC demo with a video of the real, deployed
-flow once it ships.
--->
+**Demo:** [video](https://r2.iexe.tech/lexe-connect/app-to-app-lexe-connect-demo.mp4)
 
 ### App-to-service credential sharing
 
