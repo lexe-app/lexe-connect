@@ -31,6 +31,11 @@ their Lexe wallet without having to navigate menus or copy and paste a Lexe
 - BillSplit receives the user's credential and can now pay friends from the
   user's Lexe wallet, subject to the user's approved scopes and budget.
 
+![BillSplit's "Connect Lexe" button, the Lexe app's approval screen, and
+BillSplit after connecting][billsplit-flow]
+
+[billsplit-flow]: https://r2.iexe.tech/lexe-connect/app-to-app-billsplit-flow.png
+
 **Demo:** [video](https://r2.iexe.tech/lexe-connect/2026-09-18-app-to-app-lexe-connect-demo.mp4)
 
 <!-- GitHub strips the <video> tag, so GitHub readers get only the link
@@ -57,6 +62,11 @@ having the ability to spend any funds.
 - The merchant scans the QR code with their Lexe app, and is taken to a page
   showing Paygate's connection request. The merchant approves Paygate's
   requested scopes and permissions.
+
+![Paygate's web page showing a LexeConnect QR code, and the Lexe app's
+approval screen for Paygate's request][paygate-flow]
+
+[paygate-flow]: https://r2.iexe.tech/lexe-connect/app-to-service-paygate-flow.png
 
 <!--
 TODO(maxfangx): Once implemented, this would be a nice place to include a
