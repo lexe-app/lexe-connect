@@ -20,7 +20,7 @@ co-authored by Cloudflare.
 their Lexe wallet without having to navigate menus or copy and paste a Lexe
 [client credential] string.
 
-[client credential]: https://docs.lexe.tech/authentication/#lexe-client-credentials
+[client credential]: https://docs.lexe.tech/authentication/client-credentials/
 
 **Overview:**
 
