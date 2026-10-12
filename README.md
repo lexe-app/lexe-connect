@@ -69,8 +69,6 @@ the [lexeconnect-demo] example. To try the LexeConnect flow, scan the QR
 code with the Lexe app, or tap "Open in Lexe" on a phone with Lexe
 installed.
 
-![The LexeConnect demo page](https://r2.iexe.tech/lexe-connect/lexeconnect-demo.png)
-
 [lexeconnect-demo]: https://github.com/lexe-app/lexe-connect/tree/master/lexeconnect-demo
 
 ## Credential request
