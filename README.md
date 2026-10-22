@@ -1,6 +1,6 @@
 # LexeConnect
 
-*Version 1.0.5*
+*Version 1.0.6*
 <!-- Author: Max Fang, Lexe Corporation -->
 
 A simple and secure protocol for one-click credential sharing.
@@ -104,7 +104,7 @@ These params are common to any WALLET implementing this protocol.
 |---|---|
 | `v` | **Unsigned integer**, required. The protocol version; currently `1`. The WALLET MUST reject requests with an unrecognized version, but drop unrecognized params, so new params can be added without a version bump. |
 | `redirect_uri` | **String**, set exactly one of `redirect_uri`, `post_url`, or `mailbox_url`. Where the user is redirected after approving (or rejecting) the request. MAY be any valid uri, but SHOULD be a `https://` url registered as an [Android App Link] or [iOS Universal Link]. Any other uri can be claimed by other installed apps or local processes, which capture only ciphertext (see [Security Analysis](#security-analysis)). |
-| `post_url` | **String**, set exactly one of `redirect_uri`, `post_url`, or `mailbox_url`. The WALLET POSTs the response to this url. MUST be `https://`. See [`post_url` delivery](#post_url-delivery). |
+| `post_url` | **String**, set exactly one of `redirect_uri`, `post_url`, or `mailbox_url`. The WALLET POSTs the response to this url. MUST be `https://` with an [LDH] domain (IDNs in punycode) or an IP address. See [`post_url` delivery](#post_url-delivery). |
 | `mailbox_url` | **String**, set exactly one of `redirect_uri`, `post_url`, or `mailbox_url`. The url of a mailbox which relays the response blob to the REQUESTER. MUST be `https://`. See [`mailbox_url` delivery](#mailbox_url-delivery). |
 | `ephemeral_hpke_pubkey` | **String**, required if `redirect_uri` or `mailbox_url` is set. An x25519 public key, encoded as exactly 64 lowercase hex characters. The response is HPKE-encrypted under it (see [Encryption](#encryption)). MUST be freshly generated per request, and is recommended even with `post_url`. |
 | `one_time_secret` | **String**, required. A random per-request secret of exactly 32 lowercase hex characters, echoed back in the response. The REQUESTER MUST match it against an outstanding request, and MUST reject reuse. Outstanding requests SHOULD expire after a short window. |
@@ -152,6 +152,7 @@ release.
 [Android App Link]: https://developer.android.com/training/app-links
 [iOS Universal Link]: https://developer.apple.com/ios/universal-links/
 [percent-encoded]: https://developer.mozilla.org/en-US/docs/Glossary/Percent-encoding
+[LDH]: https://www.rfc-editor.org/rfc/rfc5890#section-2.3.1
 
 ## User Approval
 
@@ -185,11 +186,13 @@ An example approval screen:
 
 - To prevent phishing, the headline MUST highlight the receiving domain
   of the `redirect_uri` or `post_url`. If `mailbox_url` is set, or
-  `redirect_uri` is not `https://`, no receiving domain is known, so
-  the headline SHOULD read "An unverified app", appending the uri's
-  scheme and host when `redirect_uri` is set, e.g. "An unverified app
-  (`myprotocol://`)". The rest of the uri is chosen by the REQUESTER, so it
-  SHOULD NOT be displayed.
+  `redirect_uri` is not `https://` with an LDH domain or IP address, no
+  receiving domain is known, so the headline SHOULD read "An unverified
+  app", appending the uri's scheme and host when `redirect_uri` is set,
+  e.g. "An unverified app (`myprotocol://`)". A host that is neither an
+  LDH domain nor an IP address MUST NOT be displayed, as it could
+  imitate another domain, e.g. `lexe.app` with a Cyrillic `е`. The rest
+  of the uri is chosen by the REQUESTER, so it SHOULD NOT be displayed.
 - The WALLET MUST show the requested scopes, permissions, and budget;
   the presentation is left to the WALLET.
 - If `account` is set, the WALLET MUST display it as the REQUESTER's
