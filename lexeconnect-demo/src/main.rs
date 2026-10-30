@@ -318,7 +318,8 @@ async fn new_session(
 }
 
 /// The session's request as a QR code and link, with a toggle that mints a
-/// new session in another mode. Polls the status until the result is final.
+/// new session in another mode and swaps it in. Polls the status until the
+/// result is final.
 async fn index(
     State(state): State<Arc<AppState>>,
     Path(id): Path<String>,
@@ -333,25 +334,31 @@ async fn index(
         .map(|mode| {
             let id = mode.as_str();
             let label = mode.label();
+            let hint = escape_html(mode.hint());
             let active = if mode == session.mode {
                 r#" class="active""#
             } else {
                 ""
             };
-            format!(r#"<a href="/new?mode={id}"{active}>{label}</a>"#)
+            format!(
+                r#"<a href="/new?mode={id}" data-hint="{hint}"{active}>{label}</a>"#
+            )
         })
         .concat();
     let hint = session.mode.hint();
     let connection_string = session.pending.connection_string();
 
     page(&format!(
-        r#"<div id="request">
+        r#"<div id="request" class="loading">
     <h2>Connect your Lexe wallet</h2>
     <p class="hint">Scan with the Lexe app to grant read-only access.</p>
     <nav class="modes">{modes}</nav>
-    <p class="hint">{hint}</p>
-    <canvas id="qr"></canvas>
-    <a class="button" href="{connection_string}">Open in Lexe</a>
+    <p class="hint" id="mode-hint">{hint}</p>
+    <div class="qr">
+      <canvas id="qr" width="256" height="256"></canvas>
+      <div class="spinner"></div>
+    </div>
+    <a class="button" id="open" href="{connection_string}">Open in Lexe</a>
     <details>
       <summary>Connection string</summary>
       <p>Paste it into the Lexe app's <em>Send</em> screen.</p>
