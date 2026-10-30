@@ -34,9 +34,9 @@ their Lexe wallet without having to navigate menus or copy and paste a Lexe
 ![BillSplit's "Connect Lexe" button, the Lexe app's approval screen, and
 BillSplit after connecting][billsplit-flow]
 
-[billsplit-flow]: https://r2.iexe.tech/lexe-connect/app-to-app-billsplit-flow.png
+[billsplit-flow]: https://docs.iexe.tech/lexe-connect/app-to-app-billsplit-flow.png
 
-**Demo:** [video](https://r2.iexe.tech/lexe-connect/app-to-app-lexe-connect-demo.mp4)
+**Demo:** [video](https://docs.iexe.tech/lexe-connect/app-to-app-lexe-connect-demo.mp4)
 
 ### App-to-service credential sharing
 
@@ -55,7 +55,7 @@ having the ability to spend any funds.
 ![Paygate's web page showing a LexeConnect QR code, and the Lexe app's
 approval screen for Paygate's request][paygate-flow]
 
-[paygate-flow]: https://r2.iexe.tech/lexe-connect/app-to-service-paygate-flow.png
+[paygate-flow]: https://docs.iexe.tech/lexe-connect/app-to-service-paygate-flow.png
 
 <!--
 TODO(maxfangx): Once implemented, this would be a nice place to include a
