@@ -1,7 +1,7 @@
 //! A demo REQUESTER service. Each visit to `/` mints a request and shows it
 //! as a QR code and link, in a delivery mode chosen with a toggle. On a grant,
 //! the credential is used to show the (mainnet) wallet's client info and
-//! balance. Pass this server's public base url, e.g. a tunnel to port 8000.
+//! balance. Pass this server's public base url, e.g. a tunnel to port 6464.
 //!
 //! ```bash
 //! cargo run -- https://xyz.trycloudflare.com
@@ -43,7 +43,7 @@ use serde::Deserialize;
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     const LISTEN_ADDR: SocketAddr =
-        SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 8000);
+        SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 6464);
 
     lexe::init_logger("info");
 

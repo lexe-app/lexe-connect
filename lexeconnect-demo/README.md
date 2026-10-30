@@ -10,10 +10,10 @@ Requests ask for the `read_info` scope on mainnet.
 ## Run
 
 The WALLET reaches this server over `https://`, so it needs a public url.
-For local development, a Cloudflare quick tunnel to port 8000 works:
+For local development, a Cloudflare quick tunnel to port 6464 works:
 
 ```bash
-cloudflared tunnel --url http://127.0.0.1:8000
+cloudflared tunnel --url http://127.0.0.1:6464
 # Prints https://<random>.trycloudflare.com
 cargo run -- https://<random>.trycloudflare.com
 ```
