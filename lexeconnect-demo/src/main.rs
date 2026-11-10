@@ -144,6 +144,7 @@ impl Session {
             permissions: BTreeSet::new(),
             label: Some("LexeConnect Demo".into()),
             expires_at: None,
+            budget: None,
         };
         let pending = PendingRequest::new(&mut rng, params)
             .expect("Example params are valid");

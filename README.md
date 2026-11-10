@@ -132,19 +132,16 @@ most likely defines its own. Each has a **grant class**:
 | `permissions` | exact | **Array of strings**, optional. Any explicitly requested fine-grained [permissions]. At least one scope or permission MUST be requested. |
 | `label` | prefill | **String**, optional. A suggested [label] for this credential. If unset, the WALLET chooses the prefill, e.g. the verified receiving domain. |
 | `expires_at` | prefill | **Unsigned integer**, optional. A suggested expiration time for the credential, in milliseconds since the UNIX epoch. If unset, the WALLET chooses the prefill, e.g. one year, or no expiration for spending credentials with a budget attached. |
-| `budget_limit`\* | prefill | **String**, optional. A suggested budget limit, denominated in `budget_currency`. Serialized as a base-10 decimal string. |
-| `budget_currency`\* | exact | **String**, required if `budget_limit` is set. The unit the budget is denominated in: `sat` for bitcoin, or a lowercased ISO 4217 code (e.g. `usd`, `eur`). |
-| `budget_period`\* | exact | **String**, optional. How frequently the budget should reset. Options: `day`, `week`, `month`, or `never`. |
-| `budget_period_multiple`\* | exact | **Unsigned integer**, optional. The multiple of `budget_period` between resets, e.g. the 5 in "every 5 days". Defaults to 1. MUST NOT be set if `budget_period` is `never`. |
-| `budget_first_reset`\* | exact | **Unsigned integer**, optional. Time of the first budget reset, in milliseconds since the UNIX epoch. MUST be within one period of the approval time. MUST NOT be set if `budget_period` is `never`. |
-| `budget_utc_offset_secs`\* | exact | **Signed integer**, optional. The timezone in which budget resets are computed, only relevant when `budget_period` is `month`. Expressed as a UTC offset in seconds: positive east of UTC, negative west. MUST be within ±14 hours. |
+| `budget_limit` | prefill | **String**, optional. A suggested spending limit for the credential, including fees, denominated in `budget_currency`. Serialized as a base-10 decimal string, e.g. `20` or `0.5`. The WALLET MAY round it. MUST NOT be set unless the requested scopes or permissions can spend. |
+| `budget_currency` | exact | **String**, required if `budget_limit` is set. The unit `budget_limit` is denominated in: `sats` for bitcoin sats, or an ISO 4217 code, e.g. `usd`. The WALLET MAY reject a fiat currency it does not support. MUST NOT be set unless `budget_limit` is set. |
+| `budget_reset_interval` | exact | **String**, optional. How often the budget limit resets. Options: `daily`, `weekly`, `monthly`, or `yearly`. If unset, the limit never resets. Resets happen at the start of each day, week (Sunday), month, or year, in the timezone given by `budget_utc_offset_mins`. MUST NOT be set unless `budget_limit` is set. |
+| `budget_interval_count` | exact | **Unsigned integer**, optional, from 1 to 255. The number of days, weeks, months, or years between resets, e.g. the 5 in "every 5 days". Defaults to 1. MUST NOT be set unless `budget_reset_interval` is set. |
+| `budget_utc_offset_mins` | exact | **Signed integer**, optional, from -1439 to 1439. The timezone in which resets are computed, as a UTC offset in minutes: positive east of UTC, negative west. If unset, the WALLET chooses the timezone. MUST NOT be set unless `budget_reset_interval` is set. |
 
-Budget params the REQUESTER leaves unset are chosen by the WALLET and
-editable by the user.
-
-\* Planned. Budgets are not yet implemented, so Lexe rejects requests
-that set any of these params, and their definitions may change before
-release.
+A `budget_limit` the REQUESTER leaves unset is chosen by the WALLET and
+editable by the user. The user may also remove a requested limit, in which
+case the credential has no spending limit and the other `budget_*` params
+do not apply.
 
 [scopes]: https://rust.lexe.tech/types/auth/enum.scope
 [permissions]: https://rust.lexe.tech/types/command/struct.createclientrequest#structfield.permissions
@@ -254,15 +251,12 @@ protocol echoes its own. All are returned only on success; the
 | `scopes` | **Array of strings**. The granted [scopes], exactly as requested. |
 | `permissions` | **Array of strings**. The granted fine-grained [permissions], exactly as requested. |
 | `expires_at` | **Unsigned integer**. Expiration time of the granted credential, in milliseconds since the UNIX epoch. Not returned if the credential never expires. |
-| `budget_limit`\* | **String**. The approved budget limit, denominated in `budget_currency`. Serialized as a base-10 decimal string. |
-| `budget_currency`\* | **String**. The unit the budget is denominated in: `sat` for bitcoin, or a lowercased ISO 4217 code (e.g. `usd`, `eur`). |
-| `budget_period`\* | **String**. How frequently the budget resets: `day`, `week`, `month`, or `never`. |
-| `budget_period_multiple`\* | **Unsigned integer**. The multiple of `budget_period` between resets, e.g. the 5 in "every 5 days". Not returned if `budget_period` is `never`. |
-| `budget_first_reset`\* | **Unsigned integer**. Time of the first budget reset, in milliseconds since the UNIX epoch. Not returned if `budget_period` is `never`. |
-| `budget_utc_offset_secs`\* | **Signed integer**. The timezone in which budget resets are computed, only relevant when `budget_period` is `month`. Expressed as a UTC offset in seconds: positive east of UTC, negative west. |
-
-\* Planned. Not returned until budgets are implemented; definitions may
-change before release.
+| `budget_limit` | **String**. The granted spending limit, denominated in `budget_currency`. Serialized as a base-10 decimal string. |
+| `budget_currency` | **String**. The unit `budget_limit` is denominated in: `sats` for bitcoin sats, or a lowercase ISO 4217 code, e.g. `usd`. |
+| `budget_reset_interval` | **String**. How often the limit resets: `daily`, `weekly`, `monthly`, or `yearly`. Not returned if the limit never resets. |
+| `budget_interval_count` | **Unsigned integer**. The number of days, weeks, months, or years between resets. Not returned if the limit never resets. |
+| `budget_utc_offset_mins` | **Signed integer**. The timezone in which budget limit resets are computed, as a UTC offset in minutes: positive east of UTC, negative west. Not returned if the limit never resets. |
+| `budget_next_reset` | **Unsigned integer**. When the limit next resets, in milliseconds since the UNIX epoch. Not returned if the limit never resets. |
 
 A successful response:
 
@@ -277,10 +271,10 @@ A successful response:
     "expires_at": 1821484800000,
     "budget_limit": "20",
     "budget_currency": "usd",
-    "budget_period": "month",
-    "budget_period_multiple": 1,
-    "budget_first_reset": 1790838000000,
-    "budget_utc_offset_secs": -25200
+    "budget_reset_interval": "monthly",
+    "budget_interval_count": 1,
+    "budget_utc_offset_mins": -420,
+    "budget_next_reset": 1790838000000
 }
 ```
 
