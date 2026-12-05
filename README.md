@@ -1,6 +1,6 @@
 # LexeConnect
 
-*Version 1.0.6*
+*Version 1.0.7*
 <!-- Author: Max Fang, Lexe Corporation -->
 
 A simple and secure protocol for one-click credential sharing.
